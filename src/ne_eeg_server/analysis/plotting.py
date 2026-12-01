@@ -13,6 +13,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from scipy import signal
 
+from ne_eeg_server.theme import PALETTE
+
+_PLOT_LINE = PALETTE["plot_line"]
+
 
 def plot_stacked_timeseries(
     data_uv: np.ndarray,
@@ -23,7 +27,7 @@ def plot_stacked_timeseries(
     output_path: str,
     scale_uv: float,
     target_rows: Optional[int] = None,
-    line_color: str = "#0074D9",
+    line_color: str = _PLOT_LINE,
 ) -> None:
     """Plot stacked time-series traces (one subplot per channel)."""
     if data_uv is None or time_s is None:
@@ -82,7 +86,7 @@ def plot_psd_grid(
     y_max: float = 1e3,
     ref_line: float = 1.33,
     floor_line: float = 1e-1,
-    line_color: str = "#0074D9",
+    line_color: str = _PLOT_LINE,
 ) -> None:
     """Plot PSDs on a 2x4 grid (up to 8 channels per page)."""
     if data_uv is None:

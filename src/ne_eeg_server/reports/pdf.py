@@ -35,19 +35,23 @@ from reportlab.platypus import (
 
 from ne_eeg_server.analysis.analyzer import EasyAnalyzer
 from ne_eeg_server.analysis.metrics_defaults import DEFAULT_EVENT_THRESHOLD_UV
+from ne_eeg_server.theme import PALETTE as _PALETTE
 
 # ---------------------------------------------------------------------------
-# Paths & brand colors (matched to NE strategy memo)
+# Paths & brand colors (palette chosen in ne_eeg_server.theme; default matched to NE strategy memo)
 # ---------------------------------------------------------------------------
 _LOGO_PATH = os.path.join(os.path.dirname(__file__), "logo-NE.png")
 
-_DARK_NAV = "#2C3E50"       # header bar, section headings
-_TABLE_HEAD = "#3A7D8C"     # table header — muted dark teal-blue (from reference)
-_TEAL = "#00A5B5"           # subtitles, accents
-_TEAL_MUTED = "#7FB5BE"     # header bar second line
-_LIGHT_GRAY = "#F7F8F9"     # table alt rows
-_TEXT = "#333333"            # body text
-_GRAY = "#888888"           # footer, small text
+_HEADER_BAR = _PALETTE["header_bar"]    # header bar
+_HEADER_RULE = _PALETTE["header_rule"]  # line under the header bar
+_DARK_NAV = _PALETTE["heading"]         # title, section headings, plot titles and raw traces
+_TABLE_HEAD = _PALETTE["table_head"]    # table header
+_TEAL = _PALETTE["accent"]              # subtitles, accents
+_TEAL_MUTED = _PALETTE["header_sub"]    # header bar second line
+_LIGHT_GRAY = _PALETTE["alt_row"]       # table alt rows
+_TEXT = _PALETTE["text"]                # body text
+_GRAY = _PALETTE["gray"]                # footer, small text
+_PLOT_LINE = _PALETTE["plot_line"]      # spectra
 _PASS = "#27ae60"
 _FAIL = "#e74c3c"
 
@@ -110,7 +114,7 @@ def _header_footer(canvas, doc, report_type: str, date_str: str, filename: str):
     left, right = doc.leftMargin, w - doc.rightMargin
 
     bar_h = 0.5 * inch
-    canvas.setFillColor(colors.HexColor(_DARK_NAV))
+    canvas.setFillColor(colors.HexColor(_HEADER_BAR))
     canvas.rect(0, h - bar_h, w, bar_h, fill=1, stroke=0)
 
     canvas.setFont("Helvetica-Bold", 10)
@@ -125,7 +129,7 @@ def _header_footer(canvas, doc, report_type: str, date_str: str, filename: str):
     canvas.setFillColor(colors.white)
     canvas.drawRightString(right, h - 0.28 * inch, date_str)
 
-    canvas.setStrokeColor(colors.HexColor(_TEAL))
+    canvas.setStrokeColor(colors.HexColor(_HEADER_RULE))
     canvas.setLineWidth(2)
     canvas.line(0, h - bar_h, w, h - bar_h)
 
@@ -695,7 +699,7 @@ def _plot_psd_grid(psd_cache, channels, ch_names, fs):
         ch_label = ch_names[ch_idx]
 
         mask = (f >= 0.5) & (f <= 80)
-        ax.semilogy(f[mask], psd[mask], linewidth=1.2, color="#0074D9")
+        ax.semilogy(f[mask], psd[mask], linewidth=1.2, color=_PLOT_LINE)
 
         # Band shading with labels on first subplot only
         for band_name, lo, hi, clr, alpha in _PSD_BANDS:
