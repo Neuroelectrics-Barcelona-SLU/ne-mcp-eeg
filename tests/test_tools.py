@@ -149,3 +149,38 @@ class TestLongRecordingQc:
         with pytest.raises(ValueError):
             long_recording_qc(sample_easy_path, epoch_s=10, block_s=15)
 
+
+
+class TestReportLoaderLayouts:
+    """The marker and the timestamp are the last two columns, with or without accelerometer columns."""
+
+    @pytest.mark.parametrize("accelerometer", [True, False])
+    def test_load_easy_raw_reads_marker_and_timestamp(self, tmp_path, accelerometer):
+        import numpy as np
+        from ne_eeg_server.reports.pdf import _load_easy_raw
+
+        n_eeg, n = 8, 6
+        eeg = np.arange(n * n_eeg).reshape(n, n_eeg) * 1000
+        marker = np.array([0, 0, 7, 0, 0, 0]).reshape(-1, 1)
+        stamp = (np.arange(n) * 2).reshape(-1, 1)
+        columns = [eeg] + ([np.zeros((n, 3), dtype=int)] if accelerometer else []) + [marker, stamp]
+        easy = tmp_path / "recording.easy"
+        np.savetxt(easy, np.hstack(columns), fmt="%d", delimiter="\t")
+        easy.with_suffix(".info").write_text("".join(f"Channel {i + 1}: CH{i + 1}\n" for i in range(n_eeg)))
+
+        eeg_uV, triggers, timestamps, names = _load_easy_raw(str(easy))
+
+        assert names == [f"CH{i + 1}" for i in range(n_eeg)]
+        assert eeg_uV.shape == (n, n_eeg) and eeg_uV[1, 0] == 8.0
+        assert triggers.tolist() == [0, 0, 7, 0, 0, 0]
+        assert timestamps.tolist() == [0, 2, 4, 6, 8, 10]
+
+    def test_load_easy_raw_rejects_too_few_columns(self, tmp_path):
+        import numpy as np
+        from ne_eeg_server.reports.pdf import _load_easy_raw
+
+        easy = tmp_path / "recording.easy"
+        np.savetxt(easy, np.zeros((3, 8), dtype=int), fmt="%d", delimiter="\t")
+        easy.with_suffix(".info").write_text("".join(f"Channel {i + 1}: CH{i + 1}\n" for i in range(8)))
+        with pytest.raises(ValueError, match="columns"):
+            _load_easy_raw(str(easy))

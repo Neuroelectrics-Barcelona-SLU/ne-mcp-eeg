@@ -1010,6 +1010,10 @@ def _load_easy_raw(filepath: str):
         ch_names = [f"Ch{i+1}" for i in range(n_eeg)]
     n_eeg = len(ch_names)
     eeg_uV = data[:, :n_eeg].astype(float) / 1000.0
-    triggers = data[:, n_eeg + 3].astype(int)
-    timestamps = data[:, n_eeg + 4]
+    # The marker and the timestamp are the last two columns, with or without the
+    # three accelerometer columns ("Accelerometer data: OFF" files have n_eeg + 2).
+    if n_cols < n_eeg + 2:
+        raise ValueError(f"{Path(filepath).name} has {n_cols} columns; {n_eeg} EEG channels need at least {n_eeg + 2}.")
+    triggers = data[:, n_cols - 2].astype(int)
+    timestamps = data[:, n_cols - 1]
     return eeg_uV, triggers, timestamps, ch_names
